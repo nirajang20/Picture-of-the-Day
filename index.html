@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Picture of the Day | NirajanG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" type="image/x-icon" href="https://nirajang.com.np/images/nirajan.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --panel-bg-color: #ffffff;
+            --desc-bg-color: #e9ecef;
+            --text-color: #212529;
+            --text-color-muted: #6c757d;
+            --border-color: #dee2e6;
+            --shadow-color-light: rgba(0, 0, 0, 0.05);
+            --shadow-color-hover: rgba(0, 0, 0, 0.15);
+        }
+
+        /* --- 1. Core Layout (Scrollable) --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: opacity 0.5s ease-in-out;
+        }
+        body.loading { opacity: 0; }
+        
+        /* --- 2. Header, Main, Footer Layout --- */
+        .site-header {
+            background-color: var(--panel-bg-color);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .user-name { font-weight: 600; font-size: 1.2rem; }
+        .main-title { font-family: 'Playfair Display', serif; font-size: 2rem; text-align: center; }
+
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+
+        .site-footer {
+            background-color: var(--panel-bg-color);
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-color-muted);
+        }
+        
+        /* --- 3. Image & Metadata --- */
+        #daily-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px var(--shadow-color-light);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        #daily-image:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px var(--shadow-color-hover);
+        }
+
+        /* NEW: Styling for the image date */
+        #image-date {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-color-muted);
+        }
+
+        /* --- 4. Description Section --- */
+        #toggle-desc-btn {
+            display: inline-block;
+            margin: 1rem auto 2rem auto; /* Adjusted margin */
+            padding: 0.6rem 1.5rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-color-muted);
+            background-color: var(--panel-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        #toggle-desc-btn:hover {
+            background-color: var(--text-color);
+            color: var(--panel-bg-color);
+            border-color: var(--text-color);
+        }
+        
+        #description-container {
+            background-color: var(--desc-bg-color);
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: left;
+            border: 1px solid #ced4da;
+        }
+        #description-container.hidden { display: none; }
+        #description-container strong { 
+            display: block; 
+            margin-bottom: 1rem; 
+            font-size: 1.4rem; 
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- 5. Link Styling --- */
+        .user-name a, .site-footer a {
+            color: inherit;
+            text-decoration: none;
+            transition: text-decoration 0.2s ease-in-out;
+        }
+        .user-name a:hover, .site-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* --- 6. Loader --- */
+        .loader-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; z-index: 1000; background-color: var(--bg-color); transition: opacity 0.5s ease; }
+        .loader-wrapper.hidden { opacity: 0; pointer-events: none; }
+        .loader { border: 6px solid #e9ecef; border-top: 6px solid var(--text-color); border-radius: 50%; width: 60px; height: 60px; animation: spin 1.5s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="loading">
+
+    <div class="loader-wrapper" id="loader"><div class="loader"></div></div>
+
+    <header class="site-header">
+        <div class="user-name">
+            <a href="https://www.nirajang.com.np" target="_blank" rel="noopener noreferrer">NirajanG</a>
+        </div>
+        <div class="main-title">Picture of the Day</div>
+        <div></div>
+    </header>
+
+    <main>
+        <img id="daily-image" src="" alt="">
+        
+        <!-- NEW: Date display element -->
+        <p id="image-date"></p>
+        
+        <button id="toggle-desc-btn">Hide Description</button>
+        
+        <div id="description-container">
+            <p id="image-explanation"></p>
+        </div>
+    </main>
+    
+    <footer class="site-footer">
+        <p>
+            © <span id="current-year"></span> 
+            <a href="https://www.nirajang.com.np" target="_blank" rel="noopener noreferrer">NirajanG</a>. 
+            All Rights Reserved. | 
+            <!-- NEW: API Credit -->
+            <span>Picture credit: NASA APOD API</span>
+        </p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.body;
+            const loader = document.getElementById('loader');
+            const dailyImage = document.getElementById('daily-image');
+            const imageDate = document.getElementById('image-date'); // Reference to new date element
+            const descriptionContainer = document.getElementById('description-container');
+            const imageExplanation = document.getElementById('image-explanation');
+            const toggleButton = document.getElementById('toggle-desc-btn');
+            const currentYearSpan = document.getElementById('current-year');
+            
+            currentYearSpan.textContent = new Date().getFullYear();
+            const apiUrl = 'api.php';
+
+            async function getPictureOfTheDay() {
+                try {
+                    const response = await fetch(apiUrl);
+                    if (!response.ok) throw new Error(`Server error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    if (data.error) throw new Error(data.message);
+                    
+                    if (data.media_type === 'image') {
+                        const img = new Image();
+                        img.src = data.hdurl || data.url;
+                        
+                        img.onload = () => {
+                            dailyImage.src = img.src;
+                            dailyImage.alt = data.title;
+                            imageExplanation.innerHTML = `<strong>${data.title}</strong>${data.explanation}`;
+                            
+                            // Set the formatted date
+                            const pictureDate = new Date(data.date);
+                            imageDate.textContent = pictureDate.toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                            });
+                            
+                            loader.classList.add('hidden');
+                            body.classList.remove('loading');
+                        };
+                        img.onerror = () => handleError("The daily image could not be loaded.");
+                    } else {
+                        handleError("Today's APOD is not an image.", "Please check back tomorrow!");
+                    }
+                } catch (error) {
+                    console.error("Error fetching data:", error);
+                    handleError("Could not retrieve data.", error.message);
+                }
+            }
+            
+            function handleError(title, message) {
+                document.querySelector('.main-title').textContent = title;
+                imageExplanation.innerHTML = `<p>${message}</p>`;
+                dailyImage.style.display = 'none';
+                imageDate.style.display = 'none'; // Hide date element on error
+                toggleButton.style.display = 'none';
+                loader.classList.add('hidden');
+                body.classList.remove('loading');
+            }
+            
+            toggleButton.addEventListener('click', () => {
+                descriptionContainer.classList.toggle('hidden');
+                
+                if (descriptionContainer.classList.contains('hidden')) {
+                    toggleButton.textContent = 'Show Description';
+                } else {
+                    toggleButton.textContent = 'Hide Description';
+                }
+            });
+            
+            getPictureOfTheDay();
+        });
+    </script>
+
+</body>
+</html>
